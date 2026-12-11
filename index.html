@@ -13,7 +13,6 @@
       --bg: #0b0b0c;
       --fg: #f2f2f2;
       --muted: #8a8a8f;
-      --line: #2a2a2e;
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; }
@@ -39,31 +38,18 @@
       font-size: 1.1rem;
       margin: 0.75rem 0 0;
     }
-    h2 {
-      font-weight: 400;
-      font-size: 0.75rem;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin: 3.5rem 0 1rem;
-    }
-    ul { list-style: none; margin: 0; padding: 0; }
-    li { border-top: 1px solid var(--line); }
-    li:last-child { border-bottom: 1px solid var(--line); }
-    a {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 1rem;
-      padding: 0.9rem 0;
+    .apps { margin-top: 2.5rem; }
+    .apps a {
+      display: block;
+      width: fit-content;
       color: var(--fg);
       text-decoration: none;
-      transition: padding-left 0.2s ease, color 0.2s ease;
+      font-size: 1.05rem;
+      padding: 0.3rem 0;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s ease;
     }
-    a:hover, a:focus-visible { padding-left: 0.4rem; outline: none; }
-    .name { font-size: 1.05rem; }
-    .meta { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
-    a:hover .meta, a:focus-visible .meta { color: var(--fg); }
+    .apps a:hover, .apps a:focus-visible { border-color: var(--muted); outline: none; }
   </style>
 </head>
 <body>
@@ -71,21 +57,10 @@
     <h1>Abhimanyu Chaudhary</h1>
     <p class="role">Senior Software Engineer @ Google</p>
 
-    <h2>Apps</h2>
-    <ul>
-      <li>
-        <a href="https://apps.apple.com/app/id6744642284" target="_blank" rel="noopener">
-          <span class="name">HabitBot: Habit Tracker</span>
-          <span class="meta">App Store ↗</span>
-        </a>
-      </li>
-      <li>
-        <a href="https://play.google.com/store/apps/details?id=com.kaplan.simpleequalize" target="_blank" rel="noopener">
-          <span class="name">Fast Equalizer: Bass Booster</span>
-          <span class="meta">Google Play ↗</span>
-        </a>
-      </li>
-    </ul>
+    <div class="apps">
+      <a href="https://apps.apple.com/app/id6744642284" target="_blank" rel="noopener">HabitBot ↗</a>
+      <a href="https://play.google.com/store/apps/details?id=com.kaplan.simpleequalize" target="_blank" rel="noopener">Fast Equalizer ↗</a>
+    </div>
   </main>
 </body>
 </html>
