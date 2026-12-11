@@ -2,133 +2,90 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Abhimanyu</title>
-
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <link rel="stylesheet" media="screen" href="css/stylelanding.css">
- <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100&display=swap" rel="stylesheet">
-
-<!-- <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
- --><!--   <link href="https://fonts.googleapis.com/css?family=Open+Sans" rel="stylesheet">
- --><!--   <link rel="stylesheet" href="milligram.min.css">
- -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abhimanyu Chaudhary</title>
+  <meta name="description" content="Abhimanyu Chaudhary — Senior Software Engineer at Google.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0b0c;
+      --fg: #f2f2f2;
+      --muted: #8a8a8f;
+      --line: #2a2a2e;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'Montserrat', system-ui, sans-serif;
+      font-weight: 200;
+      display: flex;
+      align-items: center;
+      min-height: 100vh;
+      padding: 8vh 10vw;
+    }
+    main { width: 100%; max-width: 38rem; }
+    h1 {
+      font-weight: 200;
+      font-size: clamp(2rem, 6vw, 3.25rem);
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+    .role {
+      color: var(--muted);
+      font-size: 1.1rem;
+      margin: 0.75rem 0 0;
+    }
+    h2 {
+      font-weight: 400;
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 3.5rem 0 1rem;
+    }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { border-top: 1px solid var(--line); }
+    li:last-child { border-bottom: 1px solid var(--line); }
+    a {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      padding: 0.9rem 0;
+      color: var(--fg);
+      text-decoration: none;
+      transition: padding-left 0.2s ease, color 0.2s ease;
+    }
+    a:hover, a:focus-visible { padding-left: 0.4rem; outline: none; }
+    .name { font-size: 1.05rem; }
+    .meta { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
+    a:hover .meta, a:focus-visible .meta { color: var(--fg); }
+  </style>
 </head>
-	<!-- particles.js container -->
-
 <body>
+  <main>
+    <h1>Abhimanyu Chaudhary</h1>
+    <p class="role">Senior Software Engineer @ Google</p>
 
-<div id="particles-js"></div>
-	<section class = "panel one">
-		<div id = "container">
-			<div id = "mainheading">
-				<div id = "Home-header">Abhimanyu Chaudhary</div>
-				<!-- <div id = "Home-sub"> CSE IIITD</div> -->
-				<div id = "Home-sub"> Ex Software Engineer @ Linkedin, Zomato</div>
-<!-- 						<div id = "Nav-Bar">
-							<a href = "about.html">About me</a> |
-				            <a href = "resume.html">Resume</a> |
-				            <a href = "projects.html">Projects</a> |
-				            <a href = "contact.html">Contact</a>
-				        </div> -->
-			</div>
-		</div>
-	</section>
-		
-<!-- 	<section class = "panel two">
-		<div id = "aboutme">
-			<div id = "aboutmetext">
-				<div id="aboutmebox1">
-					<p>About</p>
-				</div>
-				<div id="aboutmebox2">
-					<p>Me</p>
-				</div>
-			</div>
-			<div id="textboxabout">
-				<p style="font-size: 40px">Hi I'm abhimanyu.</p>
-				<p>I'm currently studying <b>Computer Science</b> at <b>IIITD</b>. </p>
-			</div>
-		</div>
-	</section>
-		<div id="trigger1" class="spacer s0" style="position: absolute; top: 90%;"></div>
-		
-		
-	<section class = "panel three">
-		<div id = "contact">
-			<div id = "contacttext">
-				<div id="contactbox1">
-					<p>Reach</p>
-				</div>
-				<div id="contactbox2">
-					<p>Me</p>
-				</div>
-			</div>
-		</div>	
-	</section> -->
+    <h2>Apps</h2>
+    <ul>
+      <li>
+        <a href="https://apps.apple.com/app/id6744642284" target="_blank" rel="noopener">
+          <span class="name">HabitBot: Habit Tracker</span>
+          <span class="meta">App Store ↗</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://play.google.com/store/apps/details?id=com.kaplan.simpleequalize" target="_blank" rel="noopener">
+          <span class="name">Fast Equalizer: Bass Booster</span>
+          <span class="meta">Google Play ↗</span>
+        </a>
+      </li>
+    </ul>
+  </main>
 </body>
-		
-	
-
-
-	<!-- scripts -->
-
-	<script src="particles.js"></script>
-	<script src="js/app.js"></script>
-	<script type="text/javascript" src="sm/js/lib/greensock/TweenMax.min.js"></script>
-	<script type="text/javascript" src="sm/scrollmagic/uncompressed/ScrollMagic.js"></script>
-	<script type="text/javascript" src="sm/scrollmagic/uncompressed/plugins/animation.gsap.js"></script>
-	<script type="text/javascript" src="sm/scrollmagic/uncompressed/plugins/debug.addIndicators.js"></script>
-	<script type="text/javascript" src="sm/js/lib/jquery.min.js"></script>
-	<script>
-		// init controller
-		var controller = new ScrollMagic.Controller();
-	</script>
-<!-- 	<script>
-		$(function () { // wait for document ready
-			// init
-			var controller1 = new ScrollMagic.Controller({
-				globalSceneOptions: {
-					triggerHook: 'onLeave'
-				}
-			});
-
-			// get all slides
-			var slides = document.querySelectorAll("section.panel");
-
-			// create scene for every slide
-			for (var i=0; i<slides.length; i++) {
-				new ScrollMagic.Scene({
-						triggerElement: slides[i]
-					})
-					.setPin(slides[i])
-					.addIndicators() // add indicators (requires plugin)
-					.addTo(controller1);
-			}
-		});
-	</script> -->
-	<script>
-
-		// build scene
-		var scene1 = new ScrollMagic.Scene({
-							triggerElement: "#trigger1"
-						})
-						.setTween("#aboutmebox1", 0.3, {fontSize: 100}) // trigger a TweenMax.to tween
-						// .addIndicators({name: "1 (duration: 0)"}) // add indicators (requires plugin)
-						.addTo(controller);
-		var scene2 = new ScrollMagic.Scene({
-							triggerElement: "#trigger1"
-						})
-						.setTween("#aboutmebox2", 0.3, {fontSize: 80}) // trigger a TweenMax.to tween
-						// .addIndicators({name: "1 (duration: 0)"}) // add indicators (requires plugin)
-						.addTo(controller);
-		var scene3 = new ScrollMagic.Scene({
-							triggerElement: "#trigger1"
-						})
-						.setTween("#textboxabout", 1, {opacity: 1}) // trigger a TweenMax.to tween
-						// .addIndicators({name: "1 (duration: 0)"}) // add indicators (requires plugin)
-						.addTo(controller);
-	</script>
-
-<!-- inspired by christopher.su -->
-
 </html>
