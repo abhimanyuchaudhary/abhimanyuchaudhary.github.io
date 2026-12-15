@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MRPdl</title>
-<meta name="claude:search" content="MRPdl is a daily price-guessing game with everyday Indian products such as biscuits, butter, soap and atta. Players guess the MRP printed on the pack in rupees. Checkout mode has five products with one guess each and scores the total rupees off on a shop bill; Classic mode has one product and six guesses with higher or lower hints. A Wordle-style daily puzzle in the genre of Costcodle, with streaks, stats and a shareable result.">
+<meta name="claude:search" content="MRPdl is a daily price-guessing game with everyday Indian products such as biscuits, butter, soap and atta. Players guess the MRP printed on the pack in rupees. Checkout mode has five products with one guess each and scores the total rupees off on a shop bill; Classic mode has one product and six guesses with higher or lower hints. A Wordle-style daily puzzle in the genre of Costcodle, with streaks, stats and a shareable result. Products show as photos or large emoji on colourful cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +30,7 @@ main{max-width:980px;margin:0 auto;padding:16px;display:grid;grid-template-colum
 .pack{background:var(--paper);border-radius:22px;padding:18px;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);position:relative}
 .art{border-radius:16px;height:min(42vh,300px);display:grid;place-items:center;position:relative;overflow:hidden}
 .art .em{font-size:min(26vh,170px);line-height:1;filter:drop-shadow(0 10px 12px rgba(0,0,0,.25))}
-.art .pi{max-width:80%;max-height:85%;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(0,0,0,.25))}
+.art .pi{max-width:80%;max-height:85%;object-fit:contain;border-radius:12px;filter:drop-shadow(0 10px 12px rgba(0,0,0,.25))}
 .art .brand{position:absolute;left:14px;top:12px;font:800 22px/1.05 'Baloo 2',sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);max-width:70%}
 .art .size{position:absolute;right:12px;top:12px;background:#fff;color:#1d1305;border-radius:999px;padding:2px 10px;font-weight:600;font-size:14px}
 .c-dairy{background:#2f6fd6}.c-snacks{background:#d9481f}.c-staples{background:#9a6a12}.c-care{background:#1d8a8a}.c-home{background:#6a3fb5}.c-drinks{background:#b0174f}
@@ -88,6 +88,7 @@ td{text-align:right;padding:6px 4px;border-top:1px solid var(--line)}
 textarea{width:100%;font:14px/1.4 ui-monospace,monospace;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);padding:8px;margin-top:8px}
 .note{font-size:13px;color:var(--soft);margin-top:14px}
 footer{max-width:980px;margin:0 auto;padding:8px 16px 28px;font-size:13px;color:var(--soft)}
+footer a{color:inherit}#credits{margin-top:6px}#credits ul{margin:4px 0 0;padding-inline-start:18px}
 @media(prefers-reduced-motion:no-preference){.stamp{animation:pop .35s ease-out}@keyframes pop{from{transform:rotate(-3deg) scale(.6);opacity:0}}.line{animation:slide .3s ease-out}@keyframes slide{from{opacity:0;transform:translateY(-6px)}}}
 </style>
 </head>
@@ -102,7 +103,7 @@ footer{max-width:980px;margin:0 auto;padding:8px 16px 28px;font-size:13px;color:
   <button id="tabK" aria-pressed="false">Classic</button>
 </div>
 <main id="app"></main>
-<footer id="foot">Guess the MRP printed on the pack. Prices were read from BigBasket product pages in Sept to Dec 2026.</footer>
+<footer id="foot">Guess the MRP printed on the pack. Prices were read from BigBasket product pages in Sept to Dec 2026. Other products are shown as emoji.<div id="credits"></div></footer>
 
 <dialog id="dlg"><button class="x" id="dlgX" aria-label="Close">×</button><div class="dl" id="dlgB"></div></dialog>
 
@@ -250,6 +251,8 @@ function setMode(m){mode=m;$('#tabC').setAttribute('aria-pressed',m=='checkout')
 $('#tabC').onclick=()=>setMode('checkout');$('#tabK').onclick=()=>setMode('classic');
 window.addEventListener('hashchange',()=>setMode(location.hash=='#classic'?'classic':'checkout'));
 setMode(mode);
+const cr=P.filter(p=>p.img&&p.imgSrc);
+if(cr.length)$('#credits').innerHTML='Product photos from Wikimedia Commons:<ul>'+cr.map(p=>`<li>${esc(p.brand+' '+p.name)}: <a href="${esc(p.imgSrc)}" target="_blank" rel="noopener">photo</a> by ${esc(p.imgAuthor||'unknown')}, ${esc(p.imgLicense||'')}${p.imgNote?', '+esc(p.imgNote):''}</li>`).join('')+'</ul>';
 if(!store.get('mrpdl:seen',false)){store.set('mrpdl:seen',true);help()}
 }
 </script>
