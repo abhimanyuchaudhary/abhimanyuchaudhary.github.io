@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MRPdl</title>
+<meta name="claude:search" content="MRPdl is a daily price-guessing game with everyday Indian products such as biscuits, butter, soap and atta. Players guess the MRP printed on the pack in rupees. Checkout mode has five products with one guess each and scores the total rupees off on a shop bill; Classic mode has one product and six guesses with higher or lower hints. A Wordle-style daily puzzle in the genre of Costcodle, with streaks, stats and a shareable result.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffb81c,#1b1208);--ink:light-dark(#1d1305,#fff3d6);--soft:light-dark(#5a3d0c,#e7c98a);
+--paper:light-dark(#fffaf0,#2a1d0c);--line:light-dark(#e9d5a8,#4a3517);--acc:light-dark(#c8104f,#ff4f8b);
+--good:light-dark(#127a3c,#3fd27c);--near:light-dark(#b86b00,#ffb81c);--far:light-dark(#c8104f,#ff5a7a);
+--btn:light-dark(#1d1305,#ffb81c);--btnink:light-dark(#ffb81c,#1b1208)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{max-width:980px;margin:0 auto;padding:14px 16px 0;display:flex;align-items:center;gap:10px}
+h1{font:800 40px/1.05 'Baloo 2',sans-serif;margin:0;flex:1;letter-spacing:-.5px}
+h1 b{color:var(--acc);font-weight:800}
+.ib{width:44px;height:44px;border-radius:12px;border:2px solid var(--ink);background:transparent;font-weight:700;font-size:18px}
+.tabs{max-width:980px;margin:10px auto 0;padding:0 16px;display:flex;gap:8px}
+.tabs button{flex:1;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:transparent;font:700 17px 'Baloo 2',sans-serif}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+main{max-width:980px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+.pack{background:var(--paper);border-radius:22px;padding:18px;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);position:relative}
+.art{border-radius:16px;height:min(42vh,300px);display:grid;place-items:center;position:relative;overflow:hidden}
+.art .em{font-size:min(26vh,170px);line-height:1;filter:drop-shadow(0 10px 12px rgba(0,0,0,.25))}
+.art .pi{max-width:80%;max-height:85%;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(0,0,0,.25))}
+.art .brand{position:absolute;left:14px;top:12px;font:800 22px/1.05 'Baloo 2',sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);max-width:70%}
+.art .size{position:absolute;right:12px;top:12px;background:#fff;color:#1d1305;border-radius:999px;padding:2px 10px;font-weight:600;font-size:14px}
+.c-dairy{background:#2f6fd6}.c-snacks{background:#d9481f}.c-staples{background:#9a6a12}.c-care{background:#1d8a8a}.c-home{background:#6a3fb5}.c-drinks{background:#b0174f}
+.pname{font:700 22px/1.15 'Baloo 2',sans-serif;margin:14px 2px 2px}
+.psub{color:var(--soft);margin:0 2px;font-size:15px}
+.stamp{position:absolute;right:16px;bottom:-14px;transform:rotate(-3deg);background:var(--paper);border:2px dashed var(--ink);border-radius:10px;padding:6px 12px;text-align:right;min-width:150px}
+.stamp small{display:block;font-size:12px;color:var(--soft)}
+.stamp .mrp{font:800 30px/1 'Baloo 2',sans-serif}
+.stamp .off{font-weight:700;color:var(--acc);font-size:14px}
+.stamp .you{font-size:13px;color:var(--soft)}
+.row{display:flex;align-items:center;justify-content:space-between;margin:26px 2px 10px;font-weight:600}
+.dots{display:flex;gap:6px}.dots i{width:14px;height:14px;border-radius:4px;border:2px solid var(--ink)}
+.dots i.done{background:var(--ink)}.dots i.now{border-color:var(--acc);background:var(--acc)}
+form{display:flex;gap:8px}
+.inp{flex:1;display:flex;align-items:center;border:3px solid var(--ink);border-radius:14px;background:var(--paper);padding-left:12px}
+.inp span{font:800 22px 'Baloo 2',sans-serif}
+.inp input{flex:1;border:0;background:transparent;font:700 22px 'Baloo 2',sans-serif;color:var(--ink);padding:8px 8px;min-height:50px;width:100%}
+.inp input:focus{outline:none}.inp:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.go{border:0;border-radius:14px;background:var(--btn);color:var(--btnink);font:800 19px 'Baloo 2',sans-serif;padding:0 20px;min-height:56px}
+.go:disabled{opacity:.45;cursor:default}
+.wide{width:100%}
+.src{display:block;margin-top:10px;font-size:13px;color:var(--soft)}
+.src a{color:inherit}
+.bill{background:var(--paper);border:3px solid var(--ink);border-radius:6px 6px 18px 18px;padding:16px 16px 18px;font-variant-numeric:tabular-nums;position:relative}
+.bill:before{content:"";position:absolute;left:-3px;right:-3px;top:-12px;height:12px;background:radial-gradient(circle at 8px 12px,var(--ink) 0 7px,transparent 7.5px) 0 0/16px 12px repeat-x}
+.bill h2{font:800 24px/1.1 'Baloo 2',sans-serif;margin:0;text-align:center}
+.bill .meta{display:flex;justify-content:space-between;color:var(--soft);font-size:13px;border-bottom:2px dashed var(--line);padding-bottom:8px;margin-bottom:6px}
+.line{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.line .n{color:var(--soft)}.line .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.line .t small{display:block;color:var(--soft);font-size:12px}
+.line .v{font-weight:700}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;font:800 24px 'Baloo 2',sans-serif;border-top:3px double var(--ink);padding-top:8px}
+.empty{color:var(--soft);font-size:14px;padding:10px 0}
+.g{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:8px;margin-bottom:8px}
+.g div{min-height:44px;border-radius:12px;border:2px solid var(--line);display:grid;place-items:center;font:700 19px 'Baloo 2',sans-serif}
+.g .h{color:#fff;border:0;font-size:22px}
+.h.good{background:var(--good)}.h.near{background:var(--near)}.h.far{background:var(--far)}
+.key{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;color:var(--soft);margin-top:4px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+dialog{border:3px solid var(--ink);border-radius:20px;background:var(--paper);color:var(--ink);padding:0;width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 32px)}
+dialog::backdrop{background:rgba(20,12,0,.55)}
+.dl{padding:20px 20px 22px;overflow:auto}
+.dl h3{font:800 28px/1.1 'Baloo 2',sans-serif;margin:0 40px 6px 0}
+.x{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;background:transparent;font-size:26px}
+.dl p{margin:8px 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px;margin:10px 0}
+th{text-align:right;font-size:12px;color:var(--soft);font-weight:600;padding:4px}
+th:first-child,td:first-child{text-align:left}
+td{text-align:right;padding:6px 4px;border-top:1px solid var(--line)}
+.big{font:800 40px/1 'Baloo 2',sans-serif;color:var(--acc)}
+.rate{font:800 22px 'Baloo 2',sans-serif;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;margin:12px 0}
+.stats b{display:block;font:800 28px/1 'Baloo 2',sans-serif}.stats span{font-size:12px;color:var(--soft)}
+.cd{color:var(--soft);font-size:14px;text-align:center;margin-top:10px}
+textarea{width:100%;font:14px/1.4 ui-monospace,monospace;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);padding:8px;margin-top:8px}
+.note{font-size:13px;color:var(--soft);margin-top:14px}
+footer{max-width:980px;margin:0 auto;padding:8px 16px 28px;font-size:13px;color:var(--soft)}
+@media(prefers-reduced-motion:no-preference){.stamp{animation:pop .35s ease-out}@keyframes pop{from{transform:rotate(-3deg) scale(.6);opacity:0}}.line{animation:slide .3s ease-out}@keyframes slide{from{opacity:0;transform:translateY(-6px)}}}
+</style>
+</head>
+<body>
+<header>
+  <h1>MRP<b>dl</b></h1>
+  <button class="ib" id="helpB" aria-label="How to play">?</button>
+  <button class="ib" id="statB" aria-label="Statistics">≡</button>
+</header>
+<div class="tabs" role="group" aria-label="Game mode">
+  <button id="tabC" aria-pressed="true">Checkout</button>
+  <button id="tabK" aria-pressed="false">Classic</button>
+</div>
+<main id="app"></main>
+<footer id="foot">Guess the MRP printed on the pack. Prices were read from BigBasket product pages in Sept to Dec 2026.</footer>
+
+<dialog id="dlg"><button class="x" id="dlgX" aria-label="Close">×</button><div class="dl" id="dlgB"></div></dialog>
+
+<script src="products.js"></script>
+<script>
+{
+const P=(window.MRPDL_PRODUCTS||[]).map(p=>({...p,em:p.emoji||'🛒'}));
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs=n=>'₹'+(Math.round(n*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2});
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+// Day in India time, so everyone gets the same products
+const istParts=()=>{const f=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());return f};
+const TODAY=istParts();
+const DAY=Math.round((Date.UTC(...TODAY.split('-').map((v,i)=>i==1?v-1:+v))-Date.UTC(2026,11,15))/864e5)+1;
+const prettyDate=new Date(TODAY+'T12:00:00Z').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const order=(()=>{const r=rng(DAY*7919+13),a=P.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a})();
+const CHECK=order.slice(0,5).map(i=>P[i]);
+const CLASSIC=P[order[5]];
+
+const pct=(g,m)=>Math.abs(g-m)/m;
+const band=(g,m)=>pct(g,m)<=.05?'good':pct(g,m)<=.25?'near':'far';
+const sq={good:'🟩',near:'🟨',far:'🟥'};
+
+let mode=location.hash=='#classic'?'classic':'checkout';
+const kC='mrpdl:c:'+TODAY,kK='mrpdl:k:'+TODAY;
+let C=store.get(kC,{g:[]}),K=store.get(kK,{g:[]});
+
+function packHTML(p,reveal){
+  return `<div class="pack"><div class="art c-${esc(p.cat)}"><div class="brand">${esc(p.brand)}</div><div class="size">${esc(p.size)}</div>${p.img?`<img class="pi" src="${esc(p.img)}" alt="${esc(p.brand+' '+p.name)}">`:`<div class="em" aria-hidden="true">${esc(p.em)}</div>`}</div>
+  <div class="pname">${esc(p.brand)} ${esc(p.name)}</div><p class="psub">${esc(p.size)}</p>${reveal||''}</div>`;
+}
+function stampHTML(p,g){
+  return `<div class="stamp" role="status"><small>MRP (incl. of all taxes)</small><div class="mrp">${rs(p.mrp)}</div>${g!=null?`<div class="you">You said ${rs(g)}</div><div class="off">Off by ${rs(Math.abs(g-p.mrp))}</div>`:''}</div>`;
+}
+const srcHTML=p=>`<span class="src">Price source: <a href="${esc(p.src)}" target="_blank" rel="noopener">BigBasket listing</a></span>`;
+
+function billHTML(){
+  const lines=C.g.map((g,i)=>{const p=CHECK[i];return `<div class="line"><span class="n">${i+1}</span><span class="t">${esc(p.brand)} ${esc(p.name)}<small>you ${rs(g)} · MRP ${rs(p.mrp)}</small></span><span class="v">${rs(Math.abs(g-p.mrp))}</span></div>`}).join('');
+  const tot=C.g.reduce((s,g,i)=>s+Math.abs(g-CHECK[i].mrp),0);
+  return `<aside class="bill" aria-label="Your bill"><h2>Kirana bill</h2><div class="meta"><span>No. ${DAY}</span><span>${esc(prettyDate)}</span></div>
+  ${lines||'<div class="empty">Each guess prints here with how many rupees you were off.</div>'}
+  <div class="tot"><span>Total off</span><span>${rs(tot)}</span></div></aside>`;
+}
+
+function renderCheckout(){
+  const n=C.g.length,done=n>=5;
+  const showing=C.show!=null?C.show:null;
+  const idx=showing!=null?showing:Math.min(n,4);
+  const p=CHECK[idx];
+  const revealed=idx<n;
+  const dots=CHECK.map((_,i)=>`<i class="${i<n?'done':''} ${i==idx&&!revealed?'now':''}"></i>`).join('');
+  let ctl;
+  if(!revealed) ctl=`<form id="f" autocomplete="off"><label class="inp"><span>₹</span><input id="gi" inputmode="decimal" placeholder="Your guess" aria-label="Your guess in rupees"></label><button class="go" id="sb">Guess</button></form>`;
+  else if(!done) ctl=`<button class="go wide" id="nx">Next item</button>`;
+  else ctl=`<button class="go wide" id="rc">See my bill</button>`;
+  $('#app').innerHTML=`<section>${packHTML(p,revealed?stampHTML(p,C.g[idx]):'')}
+   <div class="row"><span>${done?'All 5 billed':'Item '+(idx+1)+' of 5'}</span><span class="dots">${dots}</span></div>${ctl}${revealed?srcHTML(p):''}</section>${billHTML()}`;
+  if(!revealed){const gi=$('#gi');$('#f').onsubmit=e=>{e.preventDefault();const v=parseFloat(gi.value.replace(/[^0-9.]/g,''));if(!(v>0)){gi.value='';gi.placeholder='Enter a price';return}
+    C.g.push(Math.round(v*100)/100);C.show=C.g.length-1;store.set(kC,C);if(C.g.length==5)finish('checkout');renderCheckout()};
+    if(matchMedia('(hover:hover)').matches)gi.focus()}
+  else if(!done) $('#nx').onclick=()=>{C.show=null;store.set(kC,C);renderCheckout()};
+  else $('#rc').onclick=()=>resultC();
+}
+
+function renderClassic(){
+  const p=CLASSIC,n=K.g.length,won=K.g.some(g=>band(g,p.mrp)=='good'),over=won||n>=6;
+  const rows=Array.from({length:6},(_,i)=>{const g=K.g[i];if(g==null)return `<div class="g"><div></div><div></div></div>`;
+    const b=band(g,p.mrp),ar=b=='good'?'✓':g<p.mrp?'↑':'↓';
+    return `<div class="g"><div>${rs(g)}</div><div class="h ${b}" aria-label="${b=='good'?'Correct':g<p.mrp?'Go higher':'Go lower'}">${ar}</div></div>`}).join('');
+  $('#app').innerHTML=`<section>${packHTML(p,over?stampHTML(p,null):'')}
+   <div class="row"><span>${over?(won?'Got it in '+n:'Out of guesses'):'Guess '+(n+1)+' of 6'}</span></div>
+   ${over?`<button class="go wide" id="rk">See result</button>${srcHTML(p)}`:`<form id="f" autocomplete="off"><label class="inp"><span>₹</span><input id="gi" inputmode="decimal" placeholder="Your guess" aria-label="Your guess in rupees"></label><button class="go">Guess</button></form>`}</section>
+   <aside class="bill" aria-label="Your guesses"><h2>Guesses</h2><div class="meta"><span>No. ${DAY}</span><span>${esc(prettyDate)}</span></div>${rows}
+   <div class="key"><span><i style="background:var(--good)"></i>within 5%, you win</span><span><i style="background:var(--near)"></i>within 25%</span><span><i style="background:var(--far)"></i>more than 25% off</span></div></aside>`;
+  if(!over){const gi=$('#gi');$('#f').onsubmit=e=>{e.preventDefault();const v=parseFloat(gi.value.replace(/[^0-9.]/g,''));if(!(v>0)){gi.value='';gi.placeholder='Enter a price';return}
+    K.g.push(Math.round(v*100)/100);store.set(kK,K);const w=band(v,p.mrp)=='good';if(w||K.g.length>=6){finish('classic');renderClassic();resultK()}else renderClassic()};
+    if(matchMedia('(hover:hover)').matches)gi.focus()}
+  else $('#rk').onclick=()=>resultK();
+}
+
+function finish(m){
+  const key='mrpdl:stats:'+m,s=store.get(key,{played:0,streak:0,maxStreak:0,last:0,best:null,wins:0});
+  if(s.last==DAY)return;
+  s.streak=s.last==DAY-1?s.streak+1:1;s.played++;s.last=DAY;
+  if(m=='checkout'){const t=C.g.reduce((a,g,i)=>a+Math.abs(g-CHECK[i].mrp),0);s.best=s.best==null?t:Math.min(s.best,t)}
+  else{const w=K.g.some(g=>band(g,CLASSIC.mrp)=='good');if(w){s.wins++;s.best=s.best==null?K.g.length:Math.min(s.best,K.g.length)}else s.streak=0}
+  s.maxStreak=Math.max(s.maxStreak,s.streak);store.set(key,s);
+}
+
+function rating(t,m){const r=t/m;
+  if(r<=.05)return['Kirana uncle','You could run the shop.'];
+  if(r<=.15)return['Monthly ration pro','Your list has been written for years.'];
+  if(r<=.3)return['Weekend shopper','Close enough to not get cheated.'];
+  if(r<=.6)return['Delivery app regular','You only ever see the discount price.'];
+  return['Never seen an MRP','Maybe read the back of the pack.']}
+
+function countdown(){const now=Date.now(),ist=now+5.5*36e5,next=Math.ceil(ist/864e5)*864e5-5.5*36e5,d=Math.max(0,next-now);
+  const h=Math.floor(d/36e5),m=Math.floor(d%36e5/6e4);return `Next MRPdl in ${h}h ${m}m (midnight India time)`}
+
+function open(html){$('#dlgB').innerHTML=html;const d=$('#dlg');if(!d.open)d.showModal()}
+$('#dlgX').onclick=()=>$('#dlg').close();
+$('#dlg').addEventListener('click',e=>{if(e.target.id=='dlg')$('#dlg').close()});
+
+function shareBlock(text){return `<button class="go wide" id="sh">Copy result</button><textarea id="st" rows="5" hidden readonly aria-label="Result to copy">${esc(text)}</textarea><p class="note" id="sn"></p>`}
+function bindShare(text){$('#sh').onclick=()=>{const done=()=>{$('#sn').textContent='Copied. Paste it in WhatsApp.'};
+  try{navigator.clipboard.writeText(text).then(done,()=>{const t=$('#st');t.hidden=false;t.select();$('#sn').textContent='Copy the text above.'})}catch(e){const t=$('#st');t.hidden=false;t.select();$('#sn').textContent='Copy the text above.'}}}
+
+function resultC(){
+  const t=C.g.reduce((a,g,i)=>a+Math.abs(g-CHECK[i].mrp),0),m=CHECK.reduce((a,p)=>a+p.mrp,0),[r,q]=rating(t,m);
+  const s=store.get('mrpdl:stats:checkout',{});
+  const rows=C.g.map((g,i)=>`<tr><td>${esc(CHECK[i].brand)}</td><td>${rs(g)}</td><td>${rs(CHECK[i].mrp)}</td><td>${rs(Math.abs(g-CHECK[i].mrp))}</td></tr>`).join('');
+  const text=`MRPdl #${DAY} Checkout\nOff by ${rs(t)}\n${C.g.map((g,i)=>sq[band(g,CHECK[i].mrp)]).join('')}\n${r}`;
+  open(`<h3>Your bill, No. ${DAY}</h3><p style="color:var(--soft)">${esc(prettyDate)}</p>
+   <table><thead><tr><th>Item</th><th>Guess</th><th>MRP</th><th>Off</th></tr></thead><tbody>${rows}</tbody></table>
+   <div style="display:flex;justify-content:space-between;align-items:baseline"><span>Total off</span><span class="big">${rs(t)}</span></div>
+   <div class="rate">${esc(r)}</div><p>${esc(q)} That's about ${Math.max(1,Math.round(t/5))} five-rupee Parle-G packs.</p>
+   <div class="stats"><div><b>${s.played||0}</b><span>Played</span></div><div><b>${s.streak||0}</b><span>Streak</span></div><div><b>${s.maxStreak||0}</b><span>Best streak</span></div><div><b>${s.best!=null?rs(s.best):'-'}</b><span>Best total</span></div></div>
+   ${shareBlock(text)}<p class="cd">${countdown()}</p>`);bindShare(text);
+}
+function resultK(){
+  const p=CLASSIC,w=K.g.some(g=>band(g,p.mrp)=='good'),s=store.get('mrpdl:stats:classic',{});
+  const grid=K.g.map(g=>{const b=band(g,p.mrp);return (b=='good'?'✅':g<p.mrp?'⬆️':'⬇️')+sq[b]}).join('\n');
+  const text=`MRPdl #${DAY} Classic ${w?K.g.length:'X'}/6\n${grid}`;
+  open(`<h3>${w?'Correct!':'So close'}</h3><p>${esc(p.brand)} ${esc(p.name)}, ${esc(p.size)}: MRP <b>${rs(p.mrp)}</b>${w?`. You got it in ${K.g.length} of 6.`:'.'}</p>
+   <div class="stats"><div><b>${s.played||0}</b><span>Played</span></div><div><b>${s.played?Math.round(100*(s.wins||0)/s.played):0}%</b><span>Won</span></div><div><b>${s.streak||0}</b><span>Streak</span></div><div><b>${s.best||'-'}</b><span>Fewest guesses</span></div></div>
+   ${shareBlock(text)}<p class="cd">${countdown()}</p>`);bindShare(text);
+}
+function help(){open(`<h3>How to play</h3>
+ <p>Guess the MRP printed on everyday Indian products. New products every day at midnight India time, the same for everyone.</p>
+ <p><b>Checkout:</b> five products, one guess each. Each miss in rupees goes on your kirana bill. Lowest total wins the day.</p>
+ <p><b>Classic:</b> one product, six guesses. Each guess tells you to go higher ↑ or lower ↓, in amber when you're within 25% and red when you're further. Land within 5% to win.</p>
+ <p class="note">MRP is the maximum retail price printed on the pack. App and shop prices can be lower, but the MRP is the same everywhere, so anyone can check it. Pack sizes change often, so read the size.</p>`)}
+function stats(){const a=store.get('mrpdl:stats:checkout',{}),b=store.get('mrpdl:stats:classic',{});
+ open(`<h3>Your stats</h3><p><b>Checkout</b></p><div class="stats"><div><b>${a.played||0}</b><span>Played</span></div><div><b>${a.streak||0}</b><span>Streak</span></div><div><b>${a.maxStreak||0}</b><span>Best streak</span></div><div><b>${a.best!=null?rs(a.best):'-'}</b><span>Best total</span></div></div>
+ <p><b>Classic</b></p><div class="stats"><div><b>${b.played||0}</b><span>Played</span></div><div><b>${b.played?Math.round(100*(b.wins||0)/b.played):0}%</b><span>Won</span></div><div><b>${b.streak||0}</b><span>Streak</span></div><div><b>${b.best||'-'}</b><span>Fewest guesses</span></div></div>
+ <p class="note">Stats are saved on this device only.</p><p class="cd">${countdown()}</p>`)}
+$('#helpB').onclick=help;$('#statB').onclick=stats;
+
+function setMode(m){mode=m;$('#tabC').setAttribute('aria-pressed',m=='checkout');$('#tabK').setAttribute('aria-pressed',m=='classic');
+  try{if(location.hash!=(m=='classic'?'#classic':''))history.replaceState(null,'',m=='classic'?'#classic':location.pathname+location.search)}catch(e){}
+  m=='checkout'?renderCheckout():renderClassic()}
+$('#tabC').onclick=()=>setMode('checkout');$('#tabK').onclick=()=>setMode('classic');
+window.addEventListener('hashchange',()=>setMode(location.hash=='#classic'?'classic':'checkout'));
+setMode(mode);
+if(!store.get('mrpdl:seen',false)){store.set('mrpdl:seen',true);help()}
+}
+</script>
+</body>
+</html>
