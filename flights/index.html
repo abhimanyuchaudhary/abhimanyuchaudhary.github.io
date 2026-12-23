@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My flights</title>
+<meta name="claude:search" content="An animated globe that plays a traveller's flights in date order, drawing each one as a glowing arc between airports. It has a date counter, play and pause, a speed button, a timeline scrubber and running totals of flights, airports and distance flown, with yearly counts and most-flown routes below. Night-coloured globe with coral flight paths, like a flight log or travel history map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1d24;--panel:#11303a;--line:#21495a;--ink:#f2f5f4;--mute:#9db6bd;--hot:#ff5f43;--mint:#7fe3c9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:1100px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 40px}
+h1{font-size:clamp(30px,7vw,48px);line-height:1.05;font-weight:800;margin:6px 0 6px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 14px;max-width:62ch}
+.stage{position:relative;width:100%;height:min(112vw,66vh,720px);min-height:330px;border-radius:22px;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#123844 0%,#0b1d24 70%)}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+.when{position:absolute;left:16px;top:12px;pointer-events:none}
+.yr{font-size:clamp(40px,11vw,64px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.day{color:var(--mute);font-weight:600}
+.card{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(9,25,31,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:10px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;pointer-events:none}
+.route{font-size:24px;font-weight:800;line-height:1.1;white-space:nowrap}
+.route b{color:var(--hot);font-weight:800;padding:0 4px}
+.cities{color:var(--mute);font-size:14px}
+.meta{text-align:right;font-size:14px;color:var(--mute)}
+.meta strong{display:block;color:var(--ink);font-size:15px}
+.tag{display:inline-block;background:var(--mint);color:#06231c;font-weight:800;font-size:12px;border-radius:99px;padding:1px 8px;margin-bottom:2px}
+.tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 10px}
+.tally div{background:var(--panel);border-radius:16px;padding:10px 14px}
+.tally span{display:block;font-size:13px;color:var(--mute)}
+.tally strong{font-size:clamp(22px,6vw,32px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+.tally em{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+.ctrl{display:flex;gap:10px;align-items:center}
+button{font:inherit;font-weight:800;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;min-width:48px;height:48px;padding:0 14px;cursor:pointer}
+button.play{background:var(--hot);border-color:var(--hot);color:#2a0c05;min-width:64px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.scrub{flex:1;position:relative;padding-bottom:18px}
+input[type=range]{width:100%;height:44px;margin:0;background:transparent;-webkit-appearance:none;appearance:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(to right,var(--hot) var(--p,0%),var(--line) var(--p,0%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(to right,var(--hot) var(--p,0%),var(--line) var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--ink);border:0}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--ink);border:0}
+.ticks{position:absolute;left:12px;right:12px;bottom:0;height:16px;font-size:12px;color:var(--mute)}
+.ticks i{position:absolute;font-style:normal;transform:translateX(-50%)}
+h2{font-size:22px;font-weight:800;margin:34px 0 10px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 28px}
+.bar{display:grid;grid-template-columns:4.5em minmax(0,1fr) 2.2em;gap:10px;align-items:center;margin:8px 0}
+.bar div{height:22px;border-radius:6px;background:var(--hot)}
+.bar.dim div{background:var(--line)}
+.bar span:last-child{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.note{color:var(--mute);font-size:13px;margin-top:28px}
+@media(max-width:520px){.route{font-size:20px}.cities{font-size:13px}.meta{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title">My flights</h1>
+<p class="sub" id="sub">Every flight in order, drawn on the globe as it happened.</p>
+
+<div class="stage" id="stage">
+  <canvas id="cv" aria-label="Globe showing flight paths"></canvas>
+  <div class="when"><div class="yr" id="yr">&nbsp;</div><div class="day" id="day">&nbsp;</div></div>
+  <div class="card" id="card" aria-live="off">
+    <div><div class="route" id="route">Loading</div><div class="cities" id="cities">&nbsp;</div></div>
+    <div class="meta" id="meta"></div>
+  </div>
+</div>
+
+<div class="tally">
+  <div><span>Flights</span><strong id="tF">0</strong><em id="tF2">&nbsp;</em></div>
+  <div><span>Airports</span><strong id="tA">0</strong><em id="tA2">&nbsp;</em></div>
+  <div><span>Distance</span><strong id="tK">0</strong><em id="tK2">&nbsp;</em></div>
+</div>
+
+<div class="ctrl">
+  <button class="play" id="play" aria-label="Play">Play</button>
+  <div class="scrub">
+    <input type="range" id="scrub" min="0" max="1" step="0.001" value="0" aria-label="Timeline">
+    <div class="ticks" id="ticks"></div>
+  </div>
+  <button id="speed" aria-label="Speed">1×</button>
+</div>
+
+<div class="cols">
+  <section><h2>Flights by year</h2><div id="years"></div></section>
+  <section><h2>Most flown routes</h2><div id="routes"></div></section>
+</div>
+
+<p class="note" id="note">Distances are great-circle kilometres between airports. Flights dated after today show as upcoming and aren't counted.</p>
+</main>
+
+<script src="d3-array.min.js"></script>
+<script src="d3-geo.min.js"></script>
+<script src="topojson-client.min.js"></script>
+<script src="world.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtDate = s => { const [y,m,d] = s.split('-').map(Number); return MON[m-1] + ' ' + d + ', ' + y; };
+const nf = n => Math.round(n).toLocaleString('en-US');
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const now = new Date();
+const today = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
+
+const SEC = 1.5;               // seconds per flight at 1x
+const ROT = 0.32, DRAW = 0.86; // phase split: turn globe, draw arc, hold
+
+const cv = $('cv'), ctx = cv.getContext('2d');
+const proj = d3.geoOrthographic().clipAngle(90).precision(0.4);
+const path = d3.geoPath(proj, ctx);
+const sphere = {type: 'Sphere'};
+const grat = d3.geoGraticule10();
+const W = window.WORLD;
+const land = topojson.feature(W, W.objects.countries);
+const borders = topojson.mesh(W, W.objects.countries, (a, b) => a !== b);
+
+let A = {}, F = [], N = 0, nPast = 0, views = [], t = 0, playing = false, speed = 1, scrubbing = false, spin = 0, w = 0, h = 0, base = 1, last = 0, shown = -2;
+
+function viewFor(f) {
+  const c = d3.geoInterpolate(f.a, f.b)(0.5);
+  const half = Math.sin(Math.min(f.ang / 2, Math.PI / 2));
+  return {lon: c[0], lat: c[1], k: Math.max(1, Math.min(3.2, 0.62 / Math.max(half, 0.01)))};
+}
+
+function setup(data) {
+  A = data.airports;
+  F = data.flights.filter(f => A[f.from] && A[f.to]).sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0).map(f => {
+    const a = [A[f.from].lon, A[f.from].lat], b = [A[f.to].lon, A[f.to].lat], ang = d3.geoDistance(a, b);
+    return {...f, a, b, ang, km: ang * 6371, up: f.date > today};
+  });
+  N = F.length;
+  nPast = F.filter(f => !f.up).length;
+  views = F.map(viewFor);
+  $('scrub').max = N;
+
+  const ports = new Set(); let km = 0;
+  F.forEach(f => { if (!f.up) { ports.add(f.from); ports.add(f.to); km += f.km; } });
+  const first = F[0];
+  $('title').textContent = nPast + ' flights, ' + ports.size + ' airports';
+  $('sub').textContent = 'Every flight since ' + (first ? fmtDate(first.date).replace(/ \d+,/, '') : '') + ', in order, about ' + nf(km) + ' km in all.';
+
+  // timeline ticks at the first flight of each year
+  let seen = {}, ticks = '';
+  F.forEach((f, i) => { const y = f.date.slice(0, 4); if (!seen[y]) { seen[y] = 1; if (i > 0) ticks += '<i style="left:' + (i / N * 100) + '%">' + esc(y) + '</i>'; } });
+  $('ticks').innerHTML = ticks;
+
+  // yearly bars
+  const yc = {}; F.forEach(f => { const y = f.date.slice(0, 4); yc[y] = yc[y] || {n: 0, up: 0}; f.up ? yc[y].up++ : yc[y].n++; });
+  const ymax = Math.max(1, ...Object.values(yc).map(v => v.n));
+  $('years').innerHTML = Object.keys(yc).map(y => '<div class="bar"><span>' + esc(y) + '</span><div style="width:' + Math.max(2, yc[y].n / ymax * 100) + '%"></div><span>' + yc[y].n + '</span></div>').join('');
+
+  // routes, either direction
+  const rc = {}; F.forEach(f => { if (f.up) return; const k = [f.from, f.to].sort().join(' – '); rc[k] = (rc[k] || 0) + 1; });
+  const top = Object.entries(rc).sort((x, y) => y[1] - x[1]).slice(0, 5), rmax = top.length ? top[0][1] : 1;
+  $('routes').innerHTML = top.map(([k, n], i) => '<div class="bar' + (i ? ' dim' : '') + '"><span>' + esc(k) + '</span><div style="width:' + Math.max(4, n / rmax * 100) + '%"></div><span>' + n + '</span></div>').join('');
+  document.querySelectorAll('#routes .bar').forEach(b => b.style.gridTemplateColumns = '7.5em minmax(0,1fr) 2.2em');
+
+  const note = F.filter(f => f.note).map(f => f.flight + ' on ' + fmtDate(f.date) + ': ' + f.note);
+  if (note.length) $('note').textContent += ' ' + note.join('. ') + '.';
+}
+
+function size() {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  w = r.width; h = r.height;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  base = Math.min(w, h * 0.92) * 0.44;
+  draw();
+}
+
+function currentView() {
+  if (!N) return {lon: 77, lat: 22, k: 1};
+  const i = Math.min(Math.floor(t), N - 1), p = t - i;
+  const v1 = views[i];
+  const v0 = i > 0 ? views[i - 1] : {lon: F[0].a[0], lat: F[0].a[1], k: 1};
+  let v = v1;
+  if (t < N && p < ROT) {
+    const e = ease(p / ROT), c = d3.geoInterpolate([v0.lon, v0.lat], [v1.lon, v1.lat])(e);
+    // pull back a little mid-turn on long hops
+    const dip = Math.sin(e * Math.PI) * Math.min(0.5, d3.geoDistance([v0.lon, v0.lat], [v1.lon, v1.lat]));
+    v = {lon: c[0], lat: c[1], k: Math.exp(Math.log(v0.k) * (1 - e) + Math.log(v1.k) * e) * (1 - dip * 0.6)};
+  }
+  if (t >= N) {
+    const e = ease(spin / 12);
+    v = {lon: v1.lon + spin, lat: v1.lat + (22 - v1.lat) * e, k: Math.exp(Math.log(v1.k) * (1 - e))};
+  }
+  return v;
+}
+
+function progress(i) { // 0..1 drawn amount of flight i
+  if (t >= N) return 1;
+  const fi = Math.floor(t);
+  if (i < fi) return 1;
+  if (i > fi) return 0;
+  return ease(((t - fi) - ROT) / (DRAW - ROT));
+}
+
+function label(code, x, y, hot) {
+  ctx.font = '800 13px Figtree, system-ui, sans-serif';
+  ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(8,22,28,.9)'; ctx.lineJoin = 'round';
+  ctx.strokeText(code, x + 8, y - 7);
+  ctx.fillStyle = hot ? '#ffffff' : '#9db6bd';
+  ctx.fillText(code, x + 8, y - 7);
+}
+
+function draw() {
+  if (!w) return;
+  const v = currentView();
+  proj.translate([w / 2, h / 2]).scale(base * v.k).rotate([-v.lon, -v.lat * 0.75]);
+  const center = [v.lon, v.lat * 0.75];
+  ctx.clearRect(0, 0, w, h);
+
+  // ocean + glow
+  ctx.beginPath(); path(sphere); ctx.fillStyle = '#0f2f3a'; ctx.fill();
+  ctx.beginPath(); path(grat); ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.beginPath(); path(land); ctx.fillStyle = '#28564e'; ctx.fill();
+  ctx.beginPath(); path(borders); ctx.strokeStyle = 'rgba(11,29,36,.55)'; ctx.lineWidth = 0.7; ctx.stroke();
+  ctx.beginPath(); path(sphere); ctx.strokeStyle = 'rgba(127,227,201,.25)'; ctx.lineWidth = 1.2; ctx.stroke();
+
+  if (!N) return;
+  const fi = Math.min(Math.floor(t), N - 1);
+
+  // finished arcs
+  const done = [];
+  F.forEach((f, i) => { if (!f.up && progress(i) >= 1 && !(i === fi && t < N)) done.push([f.a, f.b]); });
+  if (done.length) {
+    ctx.beginPath(); path({type: 'MultiLineString', coordinates: done.map(([a, b]) => interpLine(a, b, 1))});
+    ctx.strokeStyle = 'rgba(255,214,200,.42)'; ctx.lineWidth = 1.3; ctx.stroke();
+  }
+
+  // upcoming arcs (dashed)
+  F.forEach((f, i) => {
+    if (!f.up || progress(i) <= 0) return;
+    ctx.save(); ctx.setLineDash([5, 6]);
+    ctx.beginPath(); path({type: 'LineString', coordinates: interpLine(f.a, f.b, progress(i))});
+    ctx.strokeStyle = '#7fe3c9'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+  });
+
+  // airport dots for everything reached so far
+  const reached = new Set();
+  F.forEach((f, i) => { const p = progress(i); if (i <= fi || t >= N) { reached.add(f.from); if (p >= 1) reached.add(f.to); } });
+  reached.forEach(c => {
+    const ll = [A[c].lon, A[c].lat];
+    if (d3.geoDistance(ll, center) > 1.5) return;
+    const [x, y] = proj(ll);
+    ctx.beginPath(); ctx.arc(x, y, 2.6, 0, 7); ctx.fillStyle = '#f2f5f4'; ctx.fill();
+  });
+
+  // current arc
+  const f = F[fi], p = progress(fi);
+  if (t < N && !f.up) {
+    if (p > 0) {
+      const line = {type: 'LineString', coordinates: interpLine(f.a, f.b, p)};
+      ctx.beginPath(); path(line); ctx.strokeStyle = 'rgba(255,95,67,.28)'; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.stroke();
+      ctx.beginPath(); path(line); ctx.strokeStyle = '#ff5f43'; ctx.lineWidth = 2.6; ctx.stroke();
+    }
+    const head = d3.geoInterpolate(f.a, f.b)(Math.max(0, p));
+    if (d3.geoDistance(head, center) < 1.55) {
+      const [x, y] = proj(head);
+      ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.fillStyle = 'rgba(255,95,67,.3)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, 4.2, 0, 7); ctx.fillStyle = '#fff'; ctx.fill();
+    }
+  }
+  // labels for the current flight's airports
+  if (t < N || f.up) {
+    [[f.from, f.a], [f.to, f.b]].forEach(([c, ll]) => {
+      if (d3.geoDistance(ll, center) > 1.45) return;
+      const [x, y] = proj(ll); label(c, x, y, true);
+    });
+  }
+}
+
+function interpLine(a, b, p) {
+  const ip = d3.geoInterpolate(a, b), n = Math.max(2, Math.ceil(48 * p) + 1), out = [];
+  for (let k = 0; k < n; k++) out.push(ip(p * k / (n - 1)));
+  return out;
+}
+
+function updateText() {
+  if (!N) return;
+  const fi = Math.min(Math.floor(t), N - 1), f = F[fi];
+  // tally
+  let fl = 0, km = 0; const ports = new Set();
+  F.forEach((g, i) => { if (g.up) return; const p = progress(i); if (i <= fi || t >= N) ports.add(g.from); if (p >= 1) { fl++; ports.add(g.to); } km += g.km * Math.max(0, p); });
+  $('tF').textContent = fl; $('tF2').textContent = 'of ' + nPast;
+  $('tA').textContent = ports.size; $('tA2').textContent = 'visited so far';
+  $('tK').textContent = nf(km); $('tK2').textContent = (km / 40075).toFixed(1) + '× around the Earth';
+  const pct = (t / N * 100).toFixed(2) + '%';
+  const s = $('scrub'); s.style.setProperty('--p', pct);
+  if (!scrubbing) s.value = t;
+
+  if (shown === fi) return;
+  shown = fi;
+  const [y] = f.date.split('-');
+  $('yr').textContent = y;
+  $('day').textContent = fmtDate(f.date).replace(/, \d+$/, '') + (f.note ? ' (about)' : '');
+  $('route').innerHTML = esc(f.from) + '<b>→</b>' + esc(f.to);
+  $('cities').textContent = A[f.from].city + ' to ' + A[f.to].city;
+  $('meta').innerHTML = (f.up ? '<span class="tag">Upcoming</span>' : '') + '<strong>' + esc(f.airline) + ' ' + esc(f.flight) + '</strong>' + nf(f.km) + ' km';
+}
+
+function setPlaying(on) {
+  playing = on;
+  $('play').textContent = on ? 'Pause' : 'Play';
+  $('play').setAttribute('aria-label', on ? 'Pause' : 'Play');
+}
+
+function frame(ts) {
+  const dt = last ? Math.min(0.1, (ts - last) / 1000) : 0; last = ts;
+  if (playing && !scrubbing && N) {
+    t = Math.min(N, t + dt * speed / SEC);
+    if (t >= N) setPlaying(false);
+  }
+  if (t >= N && !reduce && !scrubbing) spin += dt * 10;
+  draw(); updateText();
+  requestAnimationFrame(frame);
+}
+
+$('play').addEventListener('click', () => {
+  if (!playing && t >= N) { t = 0; spin = 0; }
+  setPlaying(!playing);
+});
+$('speed').addEventListener('click', () => {
+  speed = speed === 1 ? 2 : speed === 2 ? 4 : 1;
+  $('speed').textContent = speed + '×';
+});
+const sc = $('scrub');
+sc.addEventListener('pointerdown', () => scrubbing = true);
+addEventListener('pointerup', () => scrubbing = false);
+addEventListener('pointercancel', () => scrubbing = false);
+sc.addEventListener('input', () => { t = +sc.value; if (t < N) spin = 0; });
+sc.addEventListener('change', () => scrubbing = false);
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === ' ') { e.preventDefault(); $('play').click(); }
+  if (e.key === 'ArrowRight') t = Math.min(N, Math.floor(t) + 1);
+  if (e.key === 'ArrowLeft') t = Math.max(0, Math.ceil(t) - 1);
+});
+
+const ro = new ResizeObserver(size); ro.observe(cv);
+
+function start(saved) {
+  fetch('flights.json', {cache: 'no-cache'}).then(r => r.json()).then(data => {
+    setup(data);
+    if (saved && typeof saved.t === 'number') { t = Math.min(N, saved.t); speed = saved.speed || 1; $('speed').textContent = speed + '×'; }
+    if (reduce) { t = N; } else if (!saved || typeof saved.t !== 'number') { setPlaying(true); }
+    size();
+    requestAnimationFrame(frame);
+  }).catch(() => { $('route').textContent = 'Could not load the flight list'; });
+}
+window.claude?.hot?.snapshot?.(() => ({t, speed}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? null);
+}
+</script>
+</body>
+</html>
